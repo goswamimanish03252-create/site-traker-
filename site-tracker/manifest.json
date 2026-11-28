@@ -1,0 +1,24 @@
+{
+  "name": "Site Tracker - Har Site Ka Poora Hisab",
+  "short_name": "SiteTracker",
+  "description": "Production-grade, offline-first Progressive Web App for Indian Civil Engineers, Contractors, and Site Supervisors.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F5F7",
+  "theme_color": "#1E293B",
+  "icons": [
+    {
+      "src": "icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/favicon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

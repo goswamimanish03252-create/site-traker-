@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Site Tracker - Har Site Ka Poora Hisab</title>
+  <meta name="description" content="Production-grade, offline-first civil engineering management PWA for Indian engineers, contractors, and site supervisors.">
+  <meta name="theme-color" content="#0B1120">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Instant Zero-FOUC Theme Initialization -->
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('site_tracker_theme_v1') || 'midnight';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+        if (metaThemeColor) {
+          var colorMap = { midnight: '#0B1120', daylight: '#F1F5F9', blueprint: '#0A192F', concrete: '#F4F5F7' };
+          metaThemeColor.setAttribute('content', colorMap[savedTheme] || '#0B1120');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Full App Shell -->
+  <div class="app-layout">
+
+    <!-- DESKTOP LEFT VERTICAL SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <!-- Brand Section: Safety Helmet SVG in orange box + SITE TRACKER -->
+      <div class="brand-section">
+        <div class="brand-icon-box">
+          <!-- Safety Helmet SVG Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"></path>
+            <path d="M10 10V5a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v5"></path>
+            <path d="M4 15v-3a8 8 0 0 1 16 0v3"></path>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h1>SITE TRACKER</h1>
+          <p>CIVIL SITE MONITORING</p>
+        </div>
+      </div>
+
+      <!-- Navigation Menu with Pill Highlights & Count Badges -->
+      <ul class="nav-menu">
+        <li class="nav-item active" data-screen="dashboard" onclick="App.switchScreen('dashboard')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9"></rect>
+            <rect x="14" y="3" width="7" height="5"></rect>
+            <rect x="14" y="12" width="7" height="9"></rect>
+            <rect x="3" y="16" width="7" height="5"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </li>
+
+        <li class="nav-item" data-screen="projects" onclick="App.switchScreen('projects')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Projects</span>
+          <span class="nav-badge" id="nav-badge-projects">2</span>
+        </li>
+
+        <li class="nav-item" data-screen="finance" onclick="App.switchScreen('finance')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <span>Finance &amp; Kharcha (₹)</span>
+          <span class="nav-badge alert" id="nav-badge-pending">0</span>
+        </li>
+
+        <li class="nav-item" data-screen="dpr" onclick="App.switchScreen('dpr')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>Daily Progress (DPR)</span>
+        </li>
+
+        <li class="nav-item" data-screen="manpower" onclick="App.switchScreen('manpower')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Site Attendance &amp; Labour</span>
+          <span class="nav-badge" id="nav-badge-labour">26</span>
+        </li>
+
+        <li class="nav-item" data-screen="inventory" onclick="App.switchScreen('inventory')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span>Material Inventory</span>
+          <span class="nav-badge alert" id="nav-badge-stock" style="display:none;">Low</span>
+        </li>
+
+        <li class="nav-item" data-screen="machinery" onclick="App.switchScreen('machinery')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Machinery &amp; Equipment</span>
+          <span class="nav-badge" id="nav-badge-machinery">4</span>
+        </li>
+
+        <li class="nav-item" data-screen="tasks" onclick="App.switchScreen('tasks')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span>Tasks &amp; Snag List</span>
+          <span class="nav-badge" id="nav-badge-snags">2</span>
+        </li>
+
+        <li class="nav-item" data-screen="quality" onclick="App.switchScreen('quality')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Quality &amp; Safety</span>
+        </li>
+
+        <li class="nav-item" data-screen="reports" onclick="App.switchScreen('reports')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Reports &amp; Export</span>
+        </li>
+      </ul>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="sync-status-box">
+          <div class="sync-indicator">
+            <span class="pulse-dot" id="sync-dot"></span>
+            <span id="sync-text">Offline Ready</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn-icon-sm" title="Change Color Theme" onclick="App.toggleThemePopover(event)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C21.937 6.137 17.488 2 12 2z"></path>
+              </svg>
+            </button>
+            <button class="btn-icon-sm" title="Database Backup / Restore" onclick="App.openModal('modal-backup')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN RIGHT WRAPPER -->
+    <div class="main-wrapper">
+      
+      <!-- TOP COMMAND HEADER BAR -->
+      <header class="top-header">
+        <div class="header-left">
+          <!-- Dark Pill-Shaped Project Switcher -->
+          <div class="project-select-group">
+            <span class="project-select-label">Project:</span>
+            <select class="project-select" id="header-site-select" onchange="App.handleProjectSelectChange(this.value)">
+              <!-- Populated dynamically -->
+            </select>
+            <button class="btn-icon-sm" title="+ New Project" onclick="App.openCreateProjectModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+            <button class="btn-icon-sm" title="Manage All Sites" onclick="App.openManageSitesModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Live Green Status Pill -->
+          <div class="header-status-pill">
+            <span class="pulse-dot"></span>
+            <span>Offline Ready / Synced</span>
+          </div>
+
+          <!-- Solid Construction Orange + Add Update Button -->
+          <button class="btn-orange-cta" onclick="App.openQuickActionModal()" title="Fast entry launcher for all site updates">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>+ Add Update</span>
+          </button>
+
+          <!-- Notification Bell with Orange Count Badge -->
+          <button class="btn-notif" onclick="App.openNotificationsModal()" title="Site Alerts &amp; Critical Snags">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notif-badge" id="header-notif-count">2</span>
+          </button>
+
+          <!-- Theme Palette Switcher Dropdown (Popover) -->
+          <div class="theme-dropdown-wrap" id="theme-dropdown-wrap">
+            <button class="btn-theme-toggle" id="btn-theme-toggle" onclick="App.toggleThemePopover(event)" title="Theme Palette &amp; Contrast" aria-label="Change Theme">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C21.937 6.137 17.488 2 12 2z"></path>
+              </svg>
+              <span class="theme-active-indicator" id="theme-active-indicator"></span>
+            </button>
+
+            <!-- Theme Popover Dropdown -->
+            <div class="theme-popover" id="theme-popover" onclick="event.stopPropagation()">
+              <div class="theme-popover-header">
+                <div>Civil Engineering Theme</div>
+                <div>Instant high-contrast &amp; sunlight mode</div>
+              </div>
+              <div class="theme-options-list">
+                <button type="button" class="theme-option-btn active" data-theme-val="midnight" onclick="App.setTheme('midnight')">
+                  <div class="theme-swatch-box">
+                    <span class="swatch-dot" style="background:#0B1120;"></span>
+                    <span class="swatch-dot" style="background:#111827;"></span>
+                    <span class="swatch-dot" style="background:#F59E0B;"></span>
+                  </div>
+                  <div class="theme-option-info">
+                    <span class="theme-name">Midnight Enterprise</span>
+                    <span class="theme-desc">Default Dark SaaS &bull; Orange Accent</span>
+                  </div>
+                  <span class="theme-check-icon">&check;</span>
+                </button>
+
+                <button type="button" class="theme-option-btn" data-theme-val="daylight" onclick="App.setTheme('daylight')">
+                  <div class="theme-swatch-box">
+                    <span class="swatch-dot" style="background:#F1F5F9; border:1px solid #CBD5E1;"></span>
+                    <span class="swatch-dot" style="background:#FFFFFF; border:1px solid #CBD5E1;"></span>
+                    <span class="swatch-dot" style="background:#D97706;"></span>
+                  </div>
+                  <div class="theme-option-info">
+                    <span class="theme-name">Outdoor Daylight</span>
+                    <span class="theme-desc">Site Sunlight Mode &bull; High Contrast</span>
+                  </div>
+                  <span class="theme-check-icon">&check;</span>
+                </button>
+
+                <button type="button" class="theme-option-btn" data-theme-val="blueprint" onclick="App.setTheme('blueprint')">
+                  <div class="theme-swatch-box">
+                    <span class="swatch-dot" style="background:#0A192F;"></span>
+                    <span class="swatch-dot" style="background:#112240;"></span>
+                    <span class="swatch-dot" style="background:#38BDF8;"></span>
+                  </div>
+                  <div class="theme-option-info">
+                    <span class="theme-name">Architectural Blueprint</span>
+                    <span class="theme-desc">Classic CAD Navy &bull; Cyan Accent</span>
+                  </div>
+                  <span class="theme-check-icon">&check;</span>
+                </button>
+
+                <button type="button" class="theme-option-btn" data-theme-val="concrete" onclick="App.setTheme('concrete')">
+                  <div class="theme-swatch-box">
+                    <span class="swatch-dot" style="background:#F4F5F7; border:1px solid #E2E8F0;"></span>
+                    <span class="swatch-dot" style="background:#FFFFFF; border:1px solid #E2E8F0;"></span>
+                    <span class="swatch-dot" style="background:#1D4ED8;"></span>
+                  </div>
+                  <div class="theme-option-info">
+                    <span class="theme-name">Concrete &amp; Slate</span>
+                    <span class="theme-desc">Corporate Light &bull; Steel Blue</span>
+                  </div>
+                  <span class="theme-check-icon">&check;</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Pill: Initials Avatar + Name + Role -->
+          <div class="user-profile-pill" onclick="App.openModal('modal-role-switcher')" title="Switch active user or role">
+            <div class="avatar-initials" id="header-avatar-initials">RS</div>
+            <div class="user-profile-info">
+              <span class="user-profile-name" id="header-user-name">Er. Rajesh Sharma</span>
+              <span class="user-profile-role" id="header-user-role">CHIEF ENGINEER &bull; OWNER</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT BODY -->
+      <main class="content-body">
+
+        <!-- ==============================================================
+             SCREEN 1: COMMAND DASHBOARD
+             ============================================================== -->
+        <section id="screen-dashboard" class="screen-panel active">
+          
+          <!-- Screen Header Banner -->
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="9"></rect>
+                  <rect x="14" y="3" width="7" height="5"></rect>
+                  <rect x="14" y="12" width="7" height="9"></rect>
+                  <rect x="3" y="16" width="7" height="5"></rect>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Site Command Center</h2>
+                <p>Real-time civil telemetry, financial burn rate, and workforce deployment overview</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn btn-secondary btn-sm" onclick="App.openManageSitesModal()">
+                <span>Manage Sites</span>
+              </button>
+              <button class="btn-orange-cta btn-sm" onclick="App.openAddExpenseModal()">
+                <span>+ Add Kharcha (₹)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Project Timeline & Progress Strip -->
+          <div class="timeline-strip">
+            <div class="timeline-info">
+              <h2>
+                <span id="dash-project-name">Shanti Niketan G+3 Residential</span>
+                <span class="code-pill" id="dash-project-code">ST-101</span>
+              </h2>
+              <p id="dash-project-loc">Plot 42, Ahinsa Khand II, Indirapuram, Ghaziabad, UP</p>
+              <div style="margin-top: 10px; display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary);">
+                <span>Start: <strong class="tabular" style="color:var(--text-primary);" id="dash-start-date">16 Aug 2026</strong></span>
+                <span>Target: <strong class="tabular" style="color:var(--text-primary);" id="dash-target-date">12 Feb 2027</strong></span>
+              </div>
+            </div>
+
+            <div class="timeline-days">
+              <div class="days-main tabular" id="dash-days-elapsed">Day 104 of 180</div>
+              <div class="days-sub" id="dash-days-left">76 Days Left</div>
+              <div style="font-size: 11px; margin-top: 4px;" id="dash-schedule-badge">On Track</div>
+            </div>
+
+            <div class="progress-dual">
+              <div class="progress-header">
+                <span>Civil Execution</span>
+                <span class="tabular"><strong id="dash-actual-pct">62%</strong> Completed</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill-actual" id="dash-actual-bar" style="width: 62%;"></div>
+                <div class="progress-marker-planned" id="dash-planned-marker" style="left: 65%;" title="Planned: 65%"></div>
+              </div>
+              <div class="progress-labels">
+                <span>0%</span>
+                <span style="color: var(--accent-orange); font-weight: 700;">Target: <span class="tabular" id="dash-planned-pct">65%</span></span>
+                <span>100%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial & Kharcha Overview Strip -->
+          <div class="finance-strip">
+            <div class="stat-card primary">
+              <div class="stat-label">Sanctioned Budget</div>
+              <div class="stat-num tabular" id="dash-budget">₹95.00 L</div>
+              <div class="stat-meta">Contract Value / Total Allocation</div>
+            </div>
+
+            <div class="stat-card spent">
+              <div class="stat-label">Total Spent Till Date</div>
+              <div class="stat-num tabular" id="dash-spent">₹68.40 L</div>
+              <div class="stat-meta"><span class="tabular" id="dash-spent-pct">72%</span> budget utilized</div>
+            </div>
+
+            <div class="stat-card balance">
+              <div class="stat-label">Remaining Balance</div>
+              <div class="stat-num tabular" id="dash-balance">₹26.60 L</div>
+              <div class="stat-meta">Available site fund balance</div>
+            </div>
+
+            <div class="stat-card today">
+              <div class="stat-label">Today's Site Expense</div>
+              <div class="stat-num tabular" id="dash-today-expense">₹92,500</div>
+              <div class="stat-meta"><span id="dash-pending-count">1</span> Voucher Pending Approval</div>
+            </div>
+          </div>
+
+          <!-- 4-Head Expense Breakdown Strip -->
+          <div class="expense-breakdown-card">
+            <div class="expense-breakdown-title">
+              <span>Financial Allocation Breakdown</span>
+              <span class="tabular" style="font-weight: 700; color: var(--accent-orange);" id="dash-breakdown-total">Total: ₹68.40 L</span>
+            </div>
+            <div class="segment-bar">
+              <div class="seg-material" id="bar-seg-material" style="width: 48%;" title="Material"></div>
+              <div class="seg-labour" id="bar-seg-labour" style="width: 32%;" title="Labour"></div>
+              <div class="seg-machinery" id="bar-seg-machinery" style="width: 14%;" title="Machinery"></div>
+              <div class="seg-misc" id="bar-seg-misc" style="width: 6%;" title="Misc/Petty Cash"></div>
+            </div>
+            <div class="segment-legend">
+              <div class="legend-item">
+                <span class="legend-color seg-material"></span>
+                <span>Material: <strong class="tabular" style="color:var(--text-primary);" id="leg-mat-val">₹32.8 L (48%)</strong></span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color seg-labour"></span>
+                <span>Labour: <strong class="tabular" style="color:var(--text-primary);" id="leg-lab-val">₹21.9 L (32%)</strong></span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color seg-machinery"></span>
+                <span>Machinery / Shuttering: <strong class="tabular" style="color:var(--text-primary);" id="leg-mac-val">₹9.6 L (14%)</strong></span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color seg-misc"></span>
+                <span>Misc / Petty Cash: <strong class="tabular" style="color:var(--text-primary);" id="leg-misc-val">₹4.1 L (6%)</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Entry Action Strip -->
+          <div class="quick-action-strip">
+            <button class="btn-action highlight" onclick="App.openAddExpenseModal()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Add Kharcha (₹)</span>
+            </button>
+
+            <button class="btn-action" onclick="App.openModal('modal-log-labour')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+              <span>Log Labour</span>
+            </button>
+
+            <button class="btn-action" onclick="App.openMaterialTxnModal('Inward')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+              <span>Material Entry</span>
+            </button>
+
+            <button class="btn-action" onclick="App.switchScreen('dpr')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              <span>Daily Report</span>
+            </button>
+
+            <button class="btn-action" onclick="App.openModal('modal-add-snag')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              <span>Raise Issue</span>
+            </button>
+          </div>
+
+          <!-- Live Site Pulse Grid (4 metric cards) -->
+          <div class="pulse-grid">
+            <div class="pulse-card">
+              <div class="pulse-header">
+                <span>Today's Workforce</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+              </div>
+              <div class="pulse-val tabular" id="pulse-workforce-count">26 Workers</div>
+              <div class="pulse-tag tag-emerald">
+                <span>4 Mistri &bull; 12 Beldar &bull; 4 Saria &bull; 6 Trades</span>
+              </div>
+            </div>
+
+            <div class="pulse-card">
+              <div class="pulse-header">
+                <span>Low-Stock Alerts</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              </div>
+              <div class="pulse-val tabular" id="pulse-stock-count">2 Materials</div>
+              <div class="pulse-tag tag-amber" id="pulse-stock-desc">
+                <span>Cement &amp; 20mm Gitti below threshold</span>
+              </div>
+            </div>
+
+            <div class="pulse-card">
+              <div class="pulse-header">
+                <span>Open Site Snags</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              </div>
+              <div class="pulse-val tabular" id="pulse-snag-count">2 Active</div>
+              <div class="pulse-tag tag-red" id="pulse-snag-desc">
+                <span>1 Critical: Cover block displaced</span>
+              </div>
+            </div>
+
+            <div class="pulse-card">
+              <div class="pulse-header">
+                <span>Quality Pass Rate</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <div class="pulse-val tabular" id="pulse-qc-rate">96% Passed</div>
+              <div class="pulse-tag tag-emerald">
+                <span>Cube compressive tests clear</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity & Quick Ledger Card -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>Recent Site Kharcha Ledger (Latest Vouchers)</span>
+              </span>
+              <button class="btn btn-secondary btn-sm" onclick="App.switchScreen('finance')">View All Ledger &rarr;</button>
+            </div>
+            <div class="table-container">
+              <table class="data-table" id="dash-quick-ledger-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Voucher No.</th>
+                    <th>Head</th>
+                    <th>Item / Vendor Description</th>
+                    <th>Mode</th>
+                    <th class="text-right">Amount (₹)</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-quick-ledger-tbody">
+                  <!-- Populated via App.renderDashboard() -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 2: PROJECTS (MANAGE SITES PORTFOLIO)
+             ============================================================== -->
+        <section id="screen-projects" class="screen-panel">
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Projects &amp; Sites Portfolio</h2>
+                <p>Manage multi-site civil projects, sanctioned budgets, timeline execution, and contracts</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn-orange-cta btn-sm" onclick="App.openCreateProjectModal()">
+                <span>+ New Project</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Column Modern Project Card Grid -->
+          <div class="saas-grid" id="projects-card-grid">
+            <!-- Populated via App.renderProjectsScreen() -->
+          </div>
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 3: KHATA & EXPENSES (FINANCE)
+             ============================================================== -->
+        <section id="screen-finance" class="screen-panel">
+          
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Site Khata &amp; Expense Ledger</h2>
+                <p>Track all material challans, labour bills, machinery rentals, and petty cash vouchers</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn-orange-cta btn-sm" onclick="App.openAddExpenseModal()">
+                <span>+ Add Kharcha (₹)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dark Search & Filter Bar -->
+          <div class="dark-filter-bar">
+            <div class="filter-left-controls">
+              <input type="text" id="expense-search" class="dark-search-input" placeholder="Search item, vendor, voucher..." oninput="App.renderExpenses()">
+              
+              <select id="expense-filter-cat" class="dark-filter-select" onchange="App.renderExpenses()">
+                <option value="ALL">All Categories</option>
+                <option value="Material">Material Purchase</option>
+                <option value="Labour">Labour &amp; Contractor</option>
+                <option value="Machinery">Machinery &amp; Shuttering</option>
+                <option value="Misc">Site Misc &amp; Petty Cash</option>
+              </select>
+
+              <select id="expense-filter-mode" class="dark-filter-select" onchange="App.renderExpenses()">
+                <option value="ALL">All Payment Modes</option>
+                <option value="UPI">UPI / GPay</option>
+                <option value="NEFT">NEFT / RTGS</option>
+                <option value="Cash">Cash</option>
+                <option value="Credit">Credit / Bill</option>
+              </select>
+
+              <select id="expense-filter-status" class="dark-filter-select" onchange="App.renderExpenses()">
+                <option value="ALL">All Status</option>
+                <option value="Approved">Approved Only</option>
+                <option value="Pending">Pending Approval Only</option>
+              </select>
+            </div>
+
+            <!-- View Switcher (Cards vs Table) -->
+            <div class="view-switcher">
+              <button class="view-btn active" id="btn-view-cards" onclick="App.toggleFinanceView('cards')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Cards</span>
+              </button>
+              <button class="view-btn" id="btn-view-table" onclick="App.toggleFinanceView('table')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                <span>Table</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- View 1: Modern 3-Column Expense Card Grid -->
+          <div class="saas-grid" id="finance-cards-container">
+            <!-- Populated via App.renderExpenses() -->
+          </div>
+
+          <!-- View 2: Detailed Spreadsheet Data Table -->
+          <div class="table-container" id="finance-table-container" style="display: none;">
+            <table class="data-table" id="full-expenses-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Voucher #</th>
+                  <th>Category</th>
+                  <th>Item Description &amp; Vendor</th>
+                  <th>Payment Mode</th>
+                  <th>Paid By</th>
+                  <th class="text-right">Amount (₹)</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="full-expenses-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 4: DAILY PROGRESS REPORT & PHOTOS (DPR)
+             ============================================================== -->
+        <section id="screen-dpr" class="screen-panel">
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Daily Progress Report (DPR)</h2>
+                <p>Execution telemetry, site inspection remarks, weather conditions, and photo evidence</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn btn-secondary btn-sm" onclick="App.openModal('modal-edit-dpr')">
+                <span>Edit Notes</span>
+              </button>
+              <button class="btn-orange-cta btn-sm" onclick="App.openModal('modal-upload-photo')">
+                <span>Upload Site Photo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- DPR Summary Box -->
+          <div class="card">
+            <div class="card-body">
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; margin-bottom: 16px; font-size: 13px;">
+                <span>Report Date: <strong class="tabular" style="color:var(--text-primary);" id="dpr-view-date">27 Nov 2026</strong></span>
+                <span>Site Weather: <strong style="color:var(--text-primary);" id="dpr-view-weather">Sunny &amp; Clear (26°C), Dry Ground</strong></span>
+                <span>Lead Engineer: <strong style="color:var(--text-primary);" id="dpr-view-eng">Er. Rajesh Sharma</strong></span>
+              </div>
+
+              <div style="margin-bottom: 16px;">
+                <h4 style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.05em; margin-bottom: 6px;">Civil Work Executed Today</h4>
+                <p style="font-size: 14px; color: var(--text-primary); line-height: 1.6;" id="dpr-view-executed">
+                  Loading daily execution log...
+                </p>
+              </div>
+
+              <div>
+                <h4 style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.05em; margin-bottom: 6px;">Contractor Remarks &amp; Inspection Readiness</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;" id="dpr-view-remarks">
+                  Loading remarks...
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo Gallery -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--text-primary); font-weight: 800; letter-spacing: 0.04em;">
+              Site Photographic Evidence (Timestamped)
+            </h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Compressed client-side (~40-70 KB)</span>
+          </div>
+
+          <div class="photo-grid" id="dpr-photo-grid">
+            <!-- Dynamically populated photo cards -->
+          </div>
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 5: SITE ATTENDANCE & LABOUR (MANPOWER)
+             ============================================================== -->
+        <section id="screen-manpower" class="screen-panel">
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Site Attendance &amp; Labour Muster</h2>
+                <p>Trade-wise headcount, daily wage obligations, overtime calculations, and tasks</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn-orange-cta btn-sm" onclick="App.openModal('modal-log-labour')">
+                <span>+ Log Attendance</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Metric Inset Cards -->
+          <div class="inset-metric-row" style="margin-bottom: 20px;">
+            <div class="stat-card">
+              <div class="stat-label">Total Site Workforce (Today)</div>
+              <div class="stat-num tabular" id="count-total-labour">26</div>
+              <div class="stat-meta">Active Trade Mistris &amp; Beldars on site</div>
+            </div>
+            <div class="stat-card spent">
+              <div class="stat-label">Total Daily Wage Obligation</div>
+              <div class="stat-num tabular" id="labour-total-wage">₹21,800</div>
+              <div class="stat-meta">Calculated based on standard daily wages + overtime</div>
+            </div>
+          </div>
+
+          <!-- Trade Roster Card Grid -->
+          <div class="saas-grid" id="labour-cards-container">
+            <!-- Populated dynamically via App.renderManpower() -->
+          </div>
+
+          <!-- Detailed Table -->
+          <div class="table-container" style="margin-top: 20px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Indian Trade Role</th>
+                  <th class="text-center">Headcount</th>
+                  <th class="text-right">Standard Wage (₹/day)</th>
+                  <th class="text-center">Overtime (Hrs)</th>
+                  <th class="text-right">Total Est. Payout (₹)</th>
+                  <th>Trade Assignment / Remarks</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="labour-muster-tbody">
+                <!-- Dynamic -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 6: MATERIAL INVENTORY (STOCK)
+             ============================================================== -->
+        <section id="screen-inventory" class="screen-panel">
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                  <polyline points="2 17 12 22 22 17"></polyline>
+                  <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Material Inventory &amp; Gate Challans</h2>
+                <p>Opening stock, supplier inward gate challans, consumption, and low-stock alerts</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn btn-secondary btn-sm" onclick="App.openMaterialTxnModal('Inward')">
+                <span>+ Inward Challan</span>
+              </button>
+              <button class="btn-orange-cta btn-sm" onclick="App.openMaterialTxnModal('Outward')">
+                <span>- Log Consumption</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Column Modern Material Stock Card Grid -->
+          <div class="saas-grid" id="material-cards-container">
+            <!-- Populated dynamically via App.renderInventory() -->
+          </div>
+
+          <!-- Stock Balance Table -->
+          <div class="table-container" style="margin-bottom: 24px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Material Specification</th>
+                  <th>Unit</th>
+                  <th class="text-right">Opening Stock</th>
+                  <th class="text-right">Inward (Today)</th>
+                  <th class="text-right">Consumed (Today)</th>
+                  <th class="text-right">Closing Balance</th>
+                  <th class="text-right">Min Threshold</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="material-stock-tbody">
+                <!-- Dynamic -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Transaction Register -->
+          <h3 style="font-size: 14px; text-transform: uppercase; margin-bottom: 12px; color: var(--text-primary); font-weight: 800;">
+            Today's Gate Inward / Outward Vouchers
+          </h3>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Txn Type</th>
+                  <th>Material</th>
+                  <th class="text-right">Quantity</th>
+                  <th>Challan / Gate Pass #</th>
+                  <th>Vehicle #</th>
+                  <th>Supplier / Destination</th>
+                  <th>Receiver</th>
+                </tr>
+              </thead>
+              <tbody id="material-txns-tbody">
+                <!-- Dynamic -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 7: MACHINERY & EQUIPMENT
+             ============================================================== -->
+        <section id="screen-machinery" class="screen-panel">
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Machinery Fleet &amp; Fuel Run</h2>
+                <p>Heavy machinery utilization, hours run, diesel consumption, and rental billing</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn-orange-cta btn-sm" onclick="App.openModal('modal-log-machinery')">
+                <span>+ Log Machinery</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Column Machinery Fleet Cards -->
+          <div class="saas-grid" id="machinery-cards-container">
+            <!-- Populated dynamically via App.renderMachineryScreen() -->
+          </div>
+
+          <!-- Detailed Table -->
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Equipment / Machine</th>
+                  <th class="text-center">Hours Run</th>
+                  <th class="text-center">Fuel (Litres)</th>
+                  <th class="text-right">Rental Rate (₹/hr)</th>
+                  <th class="text-right">Total Day Cost (₹)</th>
+                  <th>Operator Name</th>
+                  <th class="text-center">Status</th>
+                  <th>Specific Purpose</th>
+                </tr>
+              </thead>
+              <tbody id="machinery-log-tbody">
+                <!-- Dynamic -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 8: TASKS & SNAG LIST
+             ============================================================== -->
+        <section id="screen-tasks" class="screen-panel">
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Milestones &amp; Snag Punch List</h2>
+                <p>Stage-wise construction phases, quality defects, priority hold items, and rectifications</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn-orange-cta btn-sm" onclick="App.openModal('modal-add-snag')">
+                <span>+ Raise Site Snag</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <!-- Sub Tabs -->
+              <div class="sub-tabs">
+                <button class="sub-tab-btn active" id="tab-btn-milestones" onclick="App.switchTasksSubTab('milestones')">
+                  Stage-wise Milestones
+                </button>
+                <button class="sub-tab-btn" id="tab-btn-snags" onclick="App.switchTasksSubTab('snags')">
+                  Site Snags &amp; Punch List (<span id="count-open-snags">2</span> Open)
+                </button>
+              </div>
+
+              <!-- Sub Tab 1: Milestones -->
+              <div id="subtab-milestones">
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Construction Milestone / Phase</th>
+                        <th class="text-center">Target Days</th>
+                        <th style="width: 250px;">Progress Track</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="milestones-tbody">
+                      <!-- Dynamic -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Sub Tab 2: Snags -->
+              <div id="subtab-snags" style="display: none;">
+                <div class="saas-grid" id="snags-cards-container" style="margin-bottom: 20px;">
+                  <!-- Dynamic snag cards -->
+                </div>
+
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Snag / Issue Description</th>
+                        <th>Location</th>
+                        <th class="text-center">Severity</th>
+                        <th>Assigned Contractor</th>
+                        <th>Action Plan</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Toggle</th>
+                      </tr>
+                    </thead>
+                    <tbody id="snags-tbody">
+                      <!-- Dynamic -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 9: QUALITY & SAFETY
+             ============================================================== -->
+        <section id="screen-quality" class="screen-panel">
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Quality Assurance &amp; Site Safety</h2>
+                <p>Concrete compressive cube tests, cover block audits, curing tracking, and PPE compliance</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="btn-orange-cta btn-sm" onclick="App.openModal('modal-add-snag')">
+                <span>+ Report Safety Issue</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="saas-grid">
+            <div class="entity-card">
+              <div class="entity-card-header">
+                <span class="code-pill">QA-01</span>
+                <span class="badge badge-approved">96% Passed</span>
+              </div>
+              <div class="entity-title-block">
+                <h3>Concrete Cube Test (M-30)</h3>
+                <p>7-day &amp; 28-day compressive strength audits</p>
+              </div>
+              <div class="inset-metric-row">
+                <div class="inset-metric-box">
+                  <span class="inset-metric-label">7-Day Test</span>
+                  <span class="inset-metric-val">22.8 N/mm²</span>
+                  <span class="inset-metric-sub">Target &ge; 20 N/mm²</span>
+                </div>
+                <div class="inset-metric-box">
+                  <span class="inset-metric-label">28-Day Target</span>
+                  <span class="inset-metric-val">34.2 N/mm²</span>
+                  <span class="inset-metric-sub">Batch: RMC-552</span>
+                </div>
+              </div>
+              <div class="entity-card-footer">
+                <span>Verified by Structure Eng.</span>
+                <span class="badge badge-approved">Passed</span>
+              </div>
+            </div>
+
+            <div class="entity-card">
+              <div class="entity-card-header">
+                <span class="code-pill">QA-02</span>
+                <span class="badge badge-approved">Active</span>
+              </div>
+              <div class="entity-title-block">
+                <h3>14-Day Wet Hessian Curing</h3>
+                <p>Columns C-1 to C-6 &amp; First Floor Roof Slab</p>
+              </div>
+              <div class="inset-metric-row">
+                <div class="inset-metric-box">
+                  <span class="inset-metric-label">Elapsed Curing</span>
+                  <span class="inset-metric-val">Day 9 of 14</span>
+                  <span class="inset-metric-sub">Wet wrapping verified</span>
+                </div>
+                <div class="inset-metric-box">
+                  <span class="inset-metric-label">Daily Check</span>
+                  <span class="inset-metric-val">3 Times / Day</span>
+                  <span class="inset-metric-sub">Ponding maintained</span>
+                </div>
+              </div>
+              <div class="entity-card-footer">
+                <span>Assigned: Beldar Team</span>
+                <span class="badge badge-approved">Compliant</span>
+              </div>
+            </div>
+
+            <div class="entity-card">
+              <div class="entity-card-header">
+                <span class="code-pill">SAF-01</span>
+                <span class="badge badge-approved">100% PPE</span>
+              </div>
+              <div class="entity-title-block">
+                <h3>Site Safety &amp; Barricades</h3>
+                <p>Helmets, safety boots, and lift-shaft netting</p>
+              </div>
+              <div class="inset-metric-row">
+                <div class="inset-metric-box">
+                  <span class="inset-metric-label">Helmets Issued</span>
+                  <span class="inset-metric-val">25 Nos</span>
+                  <span class="inset-metric-sub">ISI Marked Yellow/White</span>
+                </div>
+                <div class="inset-metric-box">
+                  <span class="inset-metric-label">Safety Audit</span>
+                  <span class="inset-metric-val">Zero Incident</span>
+                  <span class="inset-metric-sub">104 Days Safe Run</span>
+                </div>
+              </div>
+              <div class="entity-card-footer">
+                <span>Safety Officer: Er. Rajesh</span>
+                <span class="badge badge-approved">Zero Snags</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ==============================================================
+             SCREEN 10: REPORTS & EXPORT
+             ============================================================== -->
+        <section id="screen-reports" class="screen-panel">
+          <div class="screen-header-banner">
+            <div class="banner-left">
+              <div class="banner-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </div>
+              <div class="banner-title">
+                <h2>Reports, WhatsApp Sharing &amp; Audit Export</h2>
+                <p>Generate printable executive summaries, send WhatsApp briefs, or export JSON backups</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="saas-grid">
+            <!-- Report 1: WhatsApp -->
+            <div class="entity-card">
+              <div class="entity-card-header">
+                <span class="code-pill">COMM-01</span>
+                <span class="badge badge-approved">WhatsApp Ready</span>
+              </div>
+              <div class="entity-title-block">
+                <h3>Daily WhatsApp Briefing</h3>
+                <p>Instant Hinglish/English site update for owner &amp; contractors</p>
+              </div>
+              <div class="inset-metric-box" style="margin: 6px 0;">
+                <span class="inset-metric-label">Format Includes</span>
+                <span style="font-size: 12px; color: var(--text-primary); margin-top: 4px;">
+                  Manpower, Daily Expense, Total Budget Burn, Critical Stock &amp; Work Executed
+                </span>
+              </div>
+              <div class="entity-card-footer">
+                <button class="btn-orange-cta btn-sm" onclick="App.generateWhatsAppMessage()">
+                  <span>Generate Brief</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Report 2: Official A4 -->
+            <div class="entity-card">
+              <div class="entity-card-header">
+                <span class="code-pill">DOC-01</span>
+                <span class="badge badge-approved">Zero Ink Waste</span>
+              </div>
+              <div class="entity-title-block">
+                <h3>Official A4 Site Summary (PDF)</h3>
+                <p>Clean light print sheet with official engineer signature blocks</p>
+              </div>
+              <div class="inset-metric-box" style="margin: 6px 0;">
+                <span class="inset-metric-label">Print Engine</span>
+                <span style="font-size: 12px; color: var(--text-primary); margin-top: 4px;">
+                  Automatic black ink saver mode with signature boxes for Supervisor, Eng &amp; Owner
+                </span>
+              </div>
+              <div class="entity-card-footer">
+                <button class="btn btn-secondary btn-sm" onclick="App.exportPrintReport()">
+                  <span>Print A4 Sheet</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Report 3: JSON Backup -->
+            <div class="entity-card">
+              <div class="entity-card-header">
+                <span class="code-pill">SYS-01</span>
+                <span class="badge badge-mode">Offline DB</span>
+              </div>
+              <div class="entity-title-block">
+                <h3>JSON Database Snapshot</h3>
+                <p>Complete offline backup of projects, vouchers, attendance &amp; materials</p>
+              </div>
+              <div class="inset-metric-box" style="margin: 6px 0;">
+                <span class="inset-metric-label">Storage Engine</span>
+                <span style="font-size: 12px; color: var(--text-primary); margin-top: 4px;">
+                  100% offline LocalStorage persistence with full JSON export and restore
+                </span>
+              </div>
+              <div class="entity-card-footer">
+                <button class="btn btn-secondary btn-sm" onclick="App.openModal('modal-backup')">
+                  <span>Backup / Restore</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION (Collapsible on Mobile) -->
+    <nav class="mobile-nav">
+      <div class="mobile-nav-item active" data-screen="dashboard" onclick="App.switchScreen('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+        <span>Hub</span>
+      </div>
+      <div class="mobile-nav-item" data-screen="projects" onclick="App.switchScreen('projects')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>Sites</span>
+      </div>
+      <div class="mobile-nav-item" data-screen="finance" onclick="App.switchScreen('finance')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        <span>Khata</span>
+      </div>
+      <div class="mobile-nav-item" data-screen="manpower" onclick="App.switchScreen('manpower')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+        <span>Labour</span>
+      </div>
+      <div class="mobile-nav-item" data-screen="inventory" onclick="App.switchScreen('inventory')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+        <span>Stock</span>
+      </div>
+      <div class="mobile-nav-item" data-screen="reports" onclick="App.switchScreen('reports')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline></svg>
+        <span>Share</span>
+      </div>
+    </nav>
+  </div>
+
+
+  <!-- ===================================================================
+       OFFICIAL A4 PRINT REPORT SECTION (Clean Light Theme for Ink Saving)
+       =================================================================== -->
+  <div class="print-only-header" id="print-sheet">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 12px;">
+      <div>
+        <h1 style="font-size: 18pt; font-weight: bold; margin: 0; text-transform: uppercase;">SITE TRACKER &bull; DAILY SITE SUMMARY REPORT</h1>
+        <p style="font-size: 10pt; margin: 2px 0 0 0; color: #333;">Official Civil Engineering Site Progress &amp; Financial Audit Sheet</p>
+      </div>
+      <div style="text-align: right; font-size: 10pt;">
+        <div><strong>Site Code:</strong> <span id="print-site-code">ST-101</span></div>
+        <div><strong>Report Date:</strong> <span id="print-date">27 Nov 2026</span></div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 16px; font-size: 9.5pt;">
+      <div>
+        <div><strong>Project Name:</strong> <span id="print-proj-name">Shanti Niketan G+3 Residential</span></div>
+        <div><strong>Location:</strong> <span id="print-proj-loc">Indirapuram, Ghaziabad, UP</span></div>
+        <div><strong>Client / Owner:</strong> <span id="print-client">Shanti Buildcon Developers</span></div>
+      </div>
+      <div>
+        <div><strong>Timeline:</strong> <span id="print-timeline">Day 104 of 180 (76 Days Left)</span></div>
+        <div><strong>Sanctioned Budget:</strong> <span id="print-budget">₹95.00 Lakhs</span></div>
+        <div><strong>Expenditure to Date:</strong> <span id="print-spent">₹68.40 Lakhs (72%)</span></div>
+      </div>
+    </div>
+
+    <!-- Print Tables (Manpower, Key Materials, Snags) -->
+    <div style="margin-bottom: 16px;">
+      <h3 style="font-size: 11pt; border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 6px;">1. Manpower Muster (Today's Workforce)</h3>
+      <table class="data-table" style="width: 100%;">
+        <thead>
+          <tr>
+            <th>Trade Role</th>
+            <th class="text-center">Headcount</th>
+            <th class="text-right">Daily Rate</th>
+            <th class="text-right">Total Est. Payout</th>
+            <th>Assignment</th>
+          </tr>
+        </thead>
+        <tbody id="print-labour-tbody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <h3 style="font-size: 11pt; border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 6px;">2. Critical Material Stock Balances</h3>
+      <table class="data-table" style="width: 100%;">
+        <thead>
+          <tr>
+            <th>Material</th>
+            <th>Opening</th>
+            <th>Inward (Today)</th>
+            <th>Consumed</th>
+            <th>Closing Balance</th>
+            <th>Stock Status</th>
+          </tr>
+        </thead>
+        <tbody id="print-materials-tbody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <h3 style="font-size: 11pt; border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 6px;">3. Daily Civil Execution &amp; Site Observations</h3>
+      <div style="border: 1px solid #666; padding: 8px; font-size: 9pt;" id="print-execution-box">
+        Second floor slab beam reinforcement tying completed. Column C-4 curing in progress.
+      </div>
+    </div>
+
+    <!-- Official Signatures -->
+    <div class="print-signatures">
+      <div class="sig-block">
+        <div class="sig-line">Site Supervisor / Mistri</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-line">Site Engineer (Civil)</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-line">Chief Engineer / Owner</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================
+       MODALS & ACTION DRAWERS
+       =================================================================== -->
+
+  <!-- Modal: Quick Update Launcher (Opened from + Add Update button) -->
+  <div class="modal-overlay" id="modal-quick-action">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Quick Site Entry &amp; Updates</span>
+        </span>
+        <button class="btn-close" onclick="App.closeModal('modal-quick-action')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 16px;">
+          Choose an entry type to update active project <strong id="quick-action-site-code" style="color:var(--accent-orange);">ST-101</strong>:
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <button class="btn btn-secondary" style="padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;" onclick="App.closeModal('modal-quick-action'); App.openAddExpenseModal();">
+            <span style="color:var(--accent-orange); font-size: 14px; font-weight: 700;">+ Add Kharcha (₹)</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Record material, labour, or machinery bill</span>
+          </button>
+
+          <button class="btn btn-secondary" style="padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;" onclick="App.closeModal('modal-quick-action'); App.openModal('modal-log-labour');">
+            <span style="color:var(--badge-emerald-text); font-size: 14px; font-weight: 700;">+ Log Attendance</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Log Mistri, Beldar &amp; trade muster</span>
+          </button>
+
+          <button class="btn btn-secondary" style="padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;" onclick="App.closeModal('modal-quick-action'); App.openMaterialTxnModal('Inward');">
+            <span style="color:var(--badge-blue-text); font-size: 14px; font-weight: 700;">+ Inward Challan</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Receive cement, steel, sand or bricks</span>
+          </button>
+
+          <button class="btn btn-secondary" style="padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;" onclick="App.closeModal('modal-quick-action'); App.openModal('modal-upload-photo');">
+            <span style="color:#A855F7; font-size: 14px; font-weight: 700;">+ Upload Photo</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Attach timestamped site evidence</span>
+          </button>
+
+          <button class="btn btn-secondary" style="grid-column: span 2; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;" onclick="App.closeModal('modal-quick-action'); App.openModal('modal-add-snag');">
+            <span style="color:var(--badge-red-text); font-size: 14px; font-weight: 700;">+ Raise Quality Snag / Defect</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Honeycombing, cover block defect or structural hold</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-quick-action')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Site Alerts & Notifications -->
+  <div class="modal-overlay" id="modal-notifications">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Site Alerts &amp; Critical Notifications</span>
+        </span>
+        <button class="btn-close" onclick="App.closeModal('modal-notifications')">&times;</button>
+      </div>
+      <div class="modal-body" id="notifications-modal-body">
+        <!-- Rendered dynamically via App.openNotificationsModal() -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-notifications')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Kharcha (Expense) -->
+  <div class="modal-overlay" id="modal-add-expense">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title" id="exp-modal-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Record Site Kharcha / Voucher</span>
+        </span>
+        <button class="btn-close" onclick="App.closeModal('modal-add-expense')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSaveExpense(event)">
+        <input type="hidden" id="exp-edit-id" value="">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Expense Category</label>
+              <select class="form-select" id="exp-category" required>
+                <option value="Material">Material Purchase</option>
+                <option value="Labour">Labour &amp; Contractor Bills</option>
+                <option value="Machinery">Machinery &amp; Shuttering Rent</option>
+                <option value="Misc">Site Misc &amp; Petty Cash</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Amount (₹)</label>
+              <input type="number" class="form-input" id="exp-amount" placeholder="e.g. 42500" min="1" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Item Description &amp; Vendor Name</label>
+              <input type="text" class="form-input" id="exp-item" placeholder="e.g. UltraTech OPC 53 - 100 Bags from Shrinath Cement" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Voucher / Bill Number</label>
+              <input type="text" class="form-input" id="exp-voucher" placeholder="e.g. VCH-2026-150">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Payment Mode</label>
+              <select class="form-select" id="exp-mode">
+                <option value="UPI">UPI / GPay / PhonePe</option>
+                <option value="NEFT">NEFT / RTGS / NetBanking</option>
+                <option value="Cash">Cash</option>
+                <option value="Credit">Credit / Challan</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Expense Date</label>
+              <input type="date" class="form-input" id="exp-date" value="2026-11-27" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Paid By</label>
+              <input type="text" class="form-input" id="exp-paidby" value="Supervisor Manoj Kumar">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-add-expense')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-expense">Save Kharcha Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Site Project -->
+  <div class="modal-overlay" id="modal-project-form">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title" id="site-modal-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+          </svg>
+          <span id="site-modal-heading">Create / Onboard New Construction Site</span>
+        </span>
+        <button class="btn-close" onclick="App.closeModal('modal-project-form')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSaveProject(event)">
+        <input type="hidden" id="site-form-mode" value="create">
+        <input type="hidden" id="site-original-code" value="">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Site Project Code</label>
+              <input type="text" class="form-input" id="site-code" placeholder="e.g. ST-103" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Total Sanctioned Budget (₹)</label>
+              <input type="number" class="form-input" id="site-budget" placeholder="e.g. 12500000" min="100000" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Project Name</label>
+              <input type="text" class="form-input" id="site-name" placeholder="e.g. Green Park Villa / Commercial Plaza" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">City / Location</label>
+              <input type="text" class="form-input" id="site-location" placeholder="e.g. Plot 14, Sector 62, Indirapuram, Ghaziabad, UP" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Start Date</label>
+              <input type="date" class="form-input" id="site-start" value="2026-11-01" onchange="App.updateProjectFormDays()" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Target End Date</label>
+              <input type="date" class="form-input" id="site-target" value="2027-05-30" onchange="App.updateProjectFormDays()" required>
+            </div>
+
+            <!-- Live Project Duration & Elapsed Calculation Strip -->
+            <div class="form-group full">
+              <div class="days-calc-strip" id="site-days-calc">
+                <strong>Project Timeline:</strong> Select valid start and target dates to calculate project duration.
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Client / Developer Name</label>
+              <input type="text" class="form-input" id="site-client" placeholder="e.g. Green Park Developers Pvt Ltd" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Consultant / Structural Notes</label>
+              <input type="text" class="form-input" id="site-notes" placeholder="e.g. RCC framed G+3 structure with earthquake resistant ductility design.">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-project-form')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-project">Initialize Site</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Dedicated Manage Sites List -->
+  <div class="modal-overlay" id="modal-manage-sites">
+    <div class="modal-container wide">
+      <div class="modal-header">
+        <span class="modal-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Manage Construction Sites / Projects</span>
+        </span>
+        <button class="btn-close" onclick="App.closeModal('modal-manage-sites')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);">
+          <div>
+            <strong style="font-size: 13.5px; color: var(--text-primary);">All Projects &amp; Sites (<span id="manage-sites-count">2</span>)</strong>
+            <p style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">
+              Switch active project, modify budgets/timelines, or delete completed/test sites.
+            </p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="App.openCreateProjectModal()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>+ New Project</span>
+          </button>
+        </div>
+
+        <!-- Rendered list of sites -->
+        <div id="manage-sites-list">
+          <!-- Populated dynamically via App.renderManageSitesList() -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-manage-sites')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Log Labour Attendance -->
+  <div class="modal-overlay" id="modal-log-labour">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Log Daily Labour Muster</span>
+        <button class="btn-close" onclick="App.closeModal('modal-log-labour')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSaveLabour(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Indian Site Role</label>
+              <select class="form-select" id="lab-role" required>
+                <option value="Raj Mistri (Mason)">Raj Mistri (Mason)</option>
+                <option value="Helper / Beldar">Helper / Beldar</option>
+                <option value="Bar Bender (Saria Mistri)">Bar Bender (Saria Mistri)</option>
+                <option value="Shuttering Carpenter">Shuttering Carpenter</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Plumber">Plumber</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Headcount</label>
+              <input type="number" class="form-input" id="lab-count" placeholder="Number of persons" min="1" value="1" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Daily Wage (₹/day per person)</label>
+              <input type="number" class="form-input" id="lab-rate" placeholder="e.g. 950" min="100" value="950" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Overtime Hours (Total)</label>
+              <input type="number" class="form-input" id="lab-ot-hours" min="0" value="0">
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Trade Task / Assignment Remarks</label>
+              <input type="text" class="form-input" id="lab-remarks" placeholder="e.g. Second floor column casting &amp; mortar mixing">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-log-labour')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Attendance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Log Machinery -->
+  <div class="modal-overlay" id="modal-log-machinery">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Log Machinery &amp; Fuel Run</span>
+        <button class="btn-close" onclick="App.closeModal('modal-log-machinery')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSaveMachinery(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Machine / Equipment</label>
+              <select class="form-select" id="mac-name" required>
+                <option value="JCB 3DX Earthmover">JCB 3DX Earthmover</option>
+                <option value="Concrete Mixer 10/7 (Diesel)">Concrete Mixer 10/7 (Diesel)</option>
+                <option value="Needle Vibrator (Petrol)">Needle Vibrator (Petrol)</option>
+                <option value="Tractor Trolley">Tractor Trolley</option>
+                <option value="Bar Bending Machine">Bar Bending Machine</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hours Run</label>
+              <input type="number" step="0.5" class="form-input" id="mac-hours" placeholder="e.g. 4.5" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Fuel Consumed (Litres)</label>
+              <input type="number" class="form-input" id="mac-fuel" placeholder="e.g. 15" value="0">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hourly Rental Rate (₹/hr)</label>
+              <input type="number" class="form-input" id="mac-rate" placeholder="e.g. 1100" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Operator Name</label>
+              <input type="text" class="form-input" id="mac-operator" placeholder="e.g. Vikram Singh">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="mac-status">
+                <option value="Active">Active</option>
+                <option value="Idle">Idle</option>
+                <option value="Maintenance">Maintenance / Breakdown</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Specific Purpose / Location</label>
+              <input type="text" class="form-input" id="mac-purpose" placeholder="e.g. Backfilling around plinth beam grid 2">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-log-machinery')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Machinery Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Material Inward / Outward Transaction -->
+  <div class="modal-overlay" id="modal-material-txn">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title" id="mat-modal-title">Record Material Inward / Outward</span>
+        <button class="btn-close" onclick="App.closeModal('modal-material-txn')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSaveMaterialTxn(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Transaction Type</label>
+              <select class="form-select" id="mat-txn-type" required>
+                <option value="Inward">Inward (Received from Supplier)</option>
+                <option value="Outward">Outward (Consumed on Site)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Material Item</label>
+              <select class="form-select" id="mat-txn-item" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Quantity</label>
+              <input type="number" step="0.1" class="form-input" id="mat-txn-qty" placeholder="e.g. 150" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Challan / Gate Pass #</label>
+              <input type="text" class="form-input" id="mat-txn-challan" placeholder="e.g. CH-8924">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Vehicle / Truck Number</label>
+              <input type="text" class="form-input" id="mat-txn-vehicle" placeholder="e.g. UP 14 BT 7821">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Supplier Name / Destination</label>
+              <input type="text" class="form-input" id="mat-txn-supplier" placeholder="e.g. Shrinath Cement Corp">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-material-txn')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Material Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Snag -->
+  <div class="modal-overlay" id="modal-add-snag">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Raise Site Snag / Issue</span>
+        <button class="btn-close" onclick="App.closeModal('modal-add-snag')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSaveSnag(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">Snag / Quality Defect Description</label>
+              <input type="text" class="form-input" id="snag-title" placeholder="e.g. Honeycombing observed on Column C-3 post de-shuttering" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Grid / Floor Location</label>
+              <input type="text" class="form-input" id="snag-location" placeholder="e.g. Ground Floor, Grid B-2" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Severity Level</label>
+              <select class="form-select" id="snag-priority">
+                <option value="Critical">Critical (Immediate Hold)</option>
+                <option value="High" selected>High (Rectify before next pour)</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low / Minor Aesthetic</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Assigned Contractor / Sub-Contractor</label>
+              <input type="text" class="form-input" id="snag-assigned" placeholder="e.g. Shuttering Contractor Ramphal Yadav" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Action Plan / Rectification Method</label>
+              <textarea class="form-textarea" id="snag-action" placeholder="e.g. Non-shrink polymer grout repair after engineer approval."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-add-snag')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Log Snag</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit DPR Notes -->
+  <div class="modal-overlay" id="modal-edit-dpr">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Edit Daily Site Report (DPR) Notes</span>
+        <button class="btn-close" onclick="App.closeModal('modal-edit-dpr')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSaveDPR(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Weather &amp; Ground Conditions</label>
+              <input type="text" class="form-input" id="dpr-input-weather" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Report Date</label>
+              <input type="date" class="form-input" id="dpr-input-date" value="2026-11-27" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Civil Execution Summary (Today)</label>
+              <textarea class="form-textarea" id="dpr-input-executed" rows="4" required></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Contractor Remarks &amp; Site Observations</label>
+              <textarea class="form-textarea" id="dpr-input-remarks" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-edit-dpr')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update DPR Notes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Upload & Compress Site Photo -->
+  <div class="modal-overlay" id="modal-upload-photo">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Upload Site Photo Evidence</span>
+        <button class="btn-close" onclick="App.closeModal('modal-upload-photo')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSavePhoto(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">Photo Description / Location Tag</label>
+              <input type="text" class="form-input" id="photo-title" placeholder="e.g. Beam B-12 Stirrup Spacing &amp; Cover Blocks" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Work Category</label>
+              <select class="form-select" id="photo-category">
+                <option value="RCC Structure">RCC Structure</option>
+                <option value="Masonry & Plaster">Masonry &amp; Plaster</option>
+                <option value="Curing & Quality">Curing &amp; Quality</option>
+                <option value="Safety & Snags">Safety &amp; Snags</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Capture Photo / Select File</label>
+              <input type="file" accept="image/*" class="form-input" id="photo-file-input" onchange="App.handlePhotoSelect(event)" required>
+            </div>
+
+            <div class="form-group full" id="photo-preview-wrap" style="display: none; text-align: center;">
+              <span class="form-label">Canvas Auto-Compression Preview (~40-70 KB):</span>
+              <div style="max-height: 200px; overflow: hidden; margin-top: 6px; border: 1px solid var(--border-subtle); border-radius: 8px;">
+                <img id="photo-preview-img" style="max-width: 100%; height: auto; display: block; margin: 0 auto;">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-upload-photo')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-photo" disabled>Attach to DPR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Lightbox View Photo -->
+  <div class="modal-overlay" id="modal-lightbox" onclick="App.closeModal('modal-lightbox')">
+    <div class="modal-container" style="background: transparent; border: none; box-shadow: none; max-width: 800px;" onclick="event.stopPropagation()">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); padding: 14px; border-radius: 12px; text-align: center;">
+        <img id="lightbox-img" style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 6px;">
+        <div style="color: var(--text-primary); font-size: 13.5px; font-weight: 700; margin-top: 10px;" id="lightbox-caption"></div>
+        <button class="btn btn-secondary btn-sm" style="margin-top: 10px;" onclick="App.closeModal('modal-lightbox')">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Role Switcher (Zero-friction access) -->
+  <div class="modal-overlay" id="modal-role-switcher">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Active Role &amp; Permission Switcher</span>
+        <button class="btn-close" onclick="App.closeModal('modal-role-switcher')">&times;</button>
+      </div>
+      <form onsubmit="App.handleSaveRole(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">User Name</label>
+              <input type="text" class="form-input" id="user-input-name" value="Er. Rajesh Sharma" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Role</label>
+              <select class="form-select" id="user-input-role" required>
+                <option value="Chief Engineer / Owner">Chief Engineer / Owner (Full Financial &amp; Approvals Access)</option>
+                <option value="Site Engineer">Site Engineer (Civil Ledger &amp; Approvals Access)</option>
+                <option value="Site Supervisor / Mistri">Site Supervisor / Mistri (Attendance, Materials &amp; DPR Logs Only)</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Theme &amp; Sunlight Contrast Mode</label>
+              <div class="theme-grid-settings">
+                <button type="button" class="theme-setting-tile" data-theme-val="midnight" onclick="App.setTheme('midnight')">
+                  <div class="theme-swatch-box">
+                    <span class="swatch-dot" style="background:#0B1120;"></span>
+                    <span class="swatch-dot" style="background:#111827;"></span>
+                    <span class="swatch-dot" style="background:#F59E0B;"></span>
+                  </div>
+                  <strong>Midnight Enterprise</strong>
+                  <small>Default Dark SaaS</small>
+                </button>
+                <button type="button" class="theme-setting-tile" data-theme-val="daylight" onclick="App.setTheme('daylight')">
+                  <div class="theme-swatch-box">
+                    <span class="swatch-dot" style="background:#F1F5F9; border:1px solid #CBD5E1;"></span>
+                    <span class="swatch-dot" style="background:#FFFFFF; border:1px solid #CBD5E1;"></span>
+                    <span class="swatch-dot" style="background:#D97706;"></span>
+                  </div>
+                  <strong>Outdoor Daylight</strong>
+                  <small>Direct Sun Mode</small>
+                </button>
+                <button type="button" class="theme-setting-tile" data-theme-val="blueprint" onclick="App.setTheme('blueprint')">
+                  <div class="theme-swatch-box">
+                    <span class="swatch-dot" style="background:#0A192F;"></span>
+                    <span class="swatch-dot" style="background:#112240;"></span>
+                    <span class="swatch-dot" style="background:#38BDF8;"></span>
+                  </div>
+                  <strong>Architectural Blueprint</strong>
+                  <small>CAD Navy &amp; Cyan</small>
+                </button>
+                <button type="button" class="theme-setting-tile" data-theme-val="concrete" onclick="App.setTheme('concrete')">
+                  <div class="theme-swatch-box">
+                    <span class="swatch-dot" style="background:#F4F5F7; border:1px solid #E2E8F0;"></span>
+                    <span class="swatch-dot" style="background:#FFFFFF; border:1px solid #E2E8F0;"></span>
+                    <span class="swatch-dot" style="background:#1D4ED8;"></span>
+                  </div>
+                  <strong>Concrete &amp; Slate</strong>
+                  <small>Corporate Light</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group full" style="font-size: 12px; color: var(--text-secondary); background: var(--bg-inset); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+              <strong style="color:var(--text-primary);">Permission Matrix:</strong>
+              <ul style="margin-left: 18px; margin-top: 6px; line-height: 1.6;">
+                <li><strong>Supervisors:</strong> Log attendance, material gate challans, DPR notes &amp; site photos.</li>
+                <li><strong>Engineers / Owners:</strong> Approve kharcha vouchers, edit milestones, view budget variance &amp; delete sites.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-role-switcher')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Switch Active Role</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: WhatsApp Formatted Report Preview -->
+  <div class="modal-overlay" id="modal-whatsapp">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          <span>WhatsApp Daily Site Briefing</span>
+        </span>
+        <button class="btn-close" onclick="App.closeModal('modal-whatsapp')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px;">
+          Crisp, formatted Hindi-English site update ready to send to the project owner, head office, or site contractors:
+        </p>
+        <div class="whatsapp-preview-box" id="whatsapp-text-preview"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="App.copyWhatsAppText()">
+          <span id="copy-btn-text">Copy Text</span>
+        </button>
+        <a id="whatsapp-direct-link" target="_blank" class="btn btn-primary" style="background-color: #25D366; color: #0B1120;">
+          <span>Open in WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup & Restore (JSON) -->
+  <div class="modal-overlay" id="modal-backup">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Offline Database Backup &amp; Restore</span>
+        <button class="btn-close" onclick="App.closeModal('modal-backup')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+          Site Tracker operates 100% offline using browser LocalStorage. You can export a full JSON snapshot of all your sites, kharcha vouchers, attendance, and stock logs, or restore from a previous backup.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="background-color: var(--bg-inset); border: 1px solid var(--border-subtle); padding: 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="font-size: 13px; color: var(--text-primary);">Download JSON Snapshot</strong>
+              <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Saves all projects, expenses, muster and photos as a local .json file.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="App.exportBackupJSON()">Download</button>
+          </div>
+
+          <div style="background-color: var(--bg-inset); border: 1px solid var(--border-subtle); padding: 14px; border-radius: 8px;">
+            <strong style="font-size: 13px; color: var(--text-primary);">Restore from JSON Snapshot</strong>
+            <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px;">Upload a previously exported backup file to restore database.</p>
+            <input type="file" accept=".json" id="import-json-file" onchange="App.importBackupJSON(event)" class="form-input" style="font-size: 12px;">
+          </div>
+
+          <div style="border: 1px solid var(--badge-red-border); background-color: var(--badge-red-bg); padding: 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="font-size: 13px; color: var(--badge-red-text);">Reset to Demo Data</strong>
+              <p style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">Clears current changes and re-loads pre-populated Indian site data (ST-101 &amp; ST-102).</p>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="App.resetDatabase()">Reset to Demo</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-backup')">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Core Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('ServiceWorker registered:', reg.scope))
+          .catch(err => console.warn('ServiceWorker registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>

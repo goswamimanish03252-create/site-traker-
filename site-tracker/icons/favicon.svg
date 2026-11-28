@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1E293B" rx="64"/>
+  <rect x="24" y="24" width="464" height="464" fill="none" stroke="#334155" stroke-width="4" rx="48"/>
+  <!-- Theodolite Survey / Blueprint Compass Vector -->
+  <polygon points="256 64 64 160 256 256 448 160" fill="none" stroke="#D97706" stroke-width="24" stroke-linejoin="round"/>
+  <polyline points="64 352 256 448 448 352" fill="none" stroke="#059669" stroke-width="24" stroke-linejoin="round"/>
+  <polyline points="64 256 256 352 448 256" fill="none" stroke="#38BDF8" stroke-width="24" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="32" fill="#D97706"/>
+  <circle cx="256" cy="256" r="16" fill="#FFFFFF"/>
+</svg>
